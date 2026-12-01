@@ -13,7 +13,7 @@ use Illuminate\Console\Command;
 class SiakadTest extends Command
 {
     protected $signature = 'siakad:test
-        {act=get_token : get_token | get_fakultas | get_prodi | get_dosen | get_mahasiswa | get_kurikulum | get_matakuliah}
+        {act=get_token : get_token | get_fakultas | get_prodi | get_dosen | get_mahasiswa | get_kurikulum | get_matakuliah | get_penelitian | get_pengabdian | get_publikasi | get_kerjasama}
         {--filter= : Filter SIAKAD, mis. "KodeFakultas=\'FEB\'"}
         {--progdi= : Parameter KodeProgdi (wajib untuk get_kurikulum)}
         {--limit=3 : Jumlah contoh baris}

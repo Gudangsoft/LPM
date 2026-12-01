@@ -21,7 +21,8 @@ use Illuminate\Support\Str;
 class SiakadController extends Controller
 {
     /** Layanan API yang boleh dicek kolomnya dari halaman (lihat dokumen API SIAKAD). */
-    public const CEK_ACTS = ['get_token', 'get_fakultas', 'get_prodi', 'get_dosen', 'get_mahasiswa', 'get_kurikulum', 'get_matakuliah'];
+    public const CEK_ACTS = ['get_token', 'get_fakultas', 'get_prodi', 'get_dosen', 'get_mahasiswa', 'get_kurikulum', 'get_matakuliah',
+        'get_penelitian', 'get_pengabdian', 'get_publikasi', 'get_kerjasama'];
 
     public function index(Request $request)
     {
