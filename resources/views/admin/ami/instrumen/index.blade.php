@@ -14,14 +14,44 @@
                 </ol>
             </nav>
         </div>
-        <a href="{{ route('admin.ami.instrumen.create') }}" class="btn btn-primary">
-            <i class="bi bi-plus-lg me-1"></i>Tambah Butir
-        </a>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('admin.ami.kerangka.index') }}" class="btn btn-outline-secondary"><i class="bi bi-collection me-1"></i>Kelola Kerangka</a>
+            @if(auth()->user()->hasPermission('standar-mutu.manage'))
+            @if($kerangka && ! $kerangka->is_internal)
+            <a href="{{ route('admin.ami.instrumen.import', $kerangka) }}" class="btn btn-outline-success"><i class="bi bi-file-earmark-excel me-1"></i>Import Excel</a>
+            @endif
+            <a href="{{ route('admin.ami.instrumen.create', ['kerangka_id' => $kerangka?->id]) }}" class="btn btn-primary">
+                <i class="bi bi-plus-lg me-1"></i>Tambah Butir
+            </a>
+            @endif
+        </div>
+    </div>
+
+    @foreach(['success', 'error'] as $f)
+        @if(session($f))<div class="alert alert-{{ $f === 'error' ? 'danger' : 'success' }}">{{ session($f) }}</div>@endif
+    @endforeach
+
+    <div class="card mb-3">
+        <div class="card-body py-2 d-flex flex-wrap align-items-center gap-2">
+            <span class="small text-muted me-1">Instrumen:</span>
+            @foreach($kerangkas as $k)
+            <a href="{{ route('admin.ami.instrumen.index', ['kerangka_id' => $k->id]) }}"
+               class="btn btn-sm {{ $kerangka && $kerangka->id === $k->id ? 'btn-primary' : 'btn-outline-secondary' }}">{{ $k->is_internal ? 'Internal SPMI' : $k->nama }}</a>
+            @endforeach
+        </div>
+        @if($kerangka)
+        <div class="card-footer small text-muted">
+            {{ $kerangka->lembaga }}@if($kerangka->jenjang) &middot; Jenjang {{ $kerangka->jenjang }}@endif &middot; Skala: <strong>{{ $kerangka->skala_label }}</strong>
+            @if($kerangka->deskripsi) &middot; {{ $kerangka->deskripsi }}@endif
+        </div>
+        @endif
     </div>
 
     <div class="card mb-3">
         <div class="card-body">
             <form method="GET" class="row g-2 align-items-end">
+                <input type="hidden" name="kerangka_id" value="{{ $kerangka?->id }}">
+                @if($kerangka?->is_internal)
                 <div class="col-md-5">
                     <label class="form-label small mb-1">Standar Mutu</label>
                     <select name="standar_mutu_id" class="form-select form-select-sm">
@@ -33,13 +63,14 @@
                         @endforeach
                     </select>
                 </div>
+                @endif
                 <div class="col-md-4">
                     <label class="form-label small mb-1">Cari pertanyaan</label>
                     <input type="text" name="search" value="{{ request('search') }}" class="form-control form-control-sm">
                 </div>
                 <div class="col-md-3">
                     <button class="btn btn-sm btn-outline-primary"><i class="bi bi-funnel me-1"></i>Filter</button>
-                    <a href="{{ route('admin.ami.instrumen.index') }}" class="btn btn-sm btn-outline-secondary">Reset</a>
+                    <a href="{{ route('admin.ami.instrumen.index', ['kerangka_id' => $kerangka?->id]) }}" class="btn btn-sm btn-outline-secondary">Reset</a>
                 </div>
             </form>
         </div>
@@ -53,7 +84,7 @@
                         <tr>
                             <th width="70">Kode</th>
                             <th>Pertanyaan / Indikator</th>
-                            <th>Standar</th>
+                            <th>{{ $kerangka?->is_internal ? 'Standar' : 'Kriteria' }}</th>
                             <th width="70">Bobot</th>
                             <th width="110">Target</th>
                             <th width="120">Jenis Bukti</th>
@@ -66,12 +97,12 @@
                         <tr>
                             <td>{{ $b->kode ?? '-' }}</td>
                             <td>
-                                <div>{{ $b->pertanyaan }}</div>
+                                <div>@if($b->sasaran_mutu)<span class="badge bg-light text-dark border me-1">{{ $b->sasaran_mutu }}</span>@endif{{ \Illuminate\Support\Str::limit($b->pertanyaan, 260) }}</div>
                                 @if($b->indikator)
-                                <small class="text-muted">{{ \Illuminate\Support\Str::limit($b->indikator, 120) }}</small>
+                                <small class="text-muted">{{ \Illuminate\Support\Str::limit(preg_replace('/\s+/', ' ', $b->indikator), 140) }}</small>
                                 @endif
                             </td>
-                            <td><small>{{ $b->standarMutu->kode ? $b->standarMutu->kode.' — ' : '' }}{{ $b->standarMutu->nama }}</small></td>
+                            <td><small>{{ $b->kelompok }}</small></td>
                             <td>{{ rtrim(rtrim(number_format($b->bobot, 2), '0'), '.') }}</td>
                             <td>{{ $b->target ?? '-' }}</td>
                             <td>{{ $b->jenis_bukti ?? '-' }}</td>

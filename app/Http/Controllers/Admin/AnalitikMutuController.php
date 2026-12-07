@@ -36,15 +36,19 @@ class AnalitikMutuController extends Controller implements HasMiddleware
             ->pluck(DB::raw('count(*)'), 'periode_ami.nama');
 
         // Tren rata-rata nilai auditor per periode
+        // Nilai dinormalkan ke 0-100 (nilai / skala maksimum kerangka) agar skala 1-4 LAM sebanding dengan internal.
         $nilaiPerPeriode = DB::table('audit_butir')
+            ->join('butir_instrumen', 'audit_butir.butir_instrumen_id', '=', 'butir_instrumen.id')
+            ->join('kerangka_instrumen', 'butir_instrumen.kerangka_instrumen_id', '=', 'kerangka_instrumen.id')
             ->join('jadwal_ami', 'audit_butir.jadwal_ami_id', '=', 'jadwal_ami.id')
             ->join('periode_ami', 'jadwal_ami.periode_ami_id', '=', 'periode_ami.id')
             ->join('prodi', 'jadwal_ami.prodi_id', '=', 'prodi.id')
             ->whereNotNull('audit_butir.nilai_auditor')
+            ->where('kerangka_instrumen.skala_max', '>', 0)
             ->when($kaprodiId, fn ($q) => $q->where('prodi.kaprodi_id', $kaprodiId))
             ->groupBy('periode_ami.id', 'periode_ami.nama', 'periode_ami.tanggal_mulai')
             ->orderBy('periode_ami.tanggal_mulai')
-            ->pluck(DB::raw('ROUND(AVG(audit_butir.nilai_auditor), 2)'), 'periode_ami.nama');
+            ->pluck(DB::raw('ROUND(AVG(audit_butir.nilai_auditor * 100.0 / kerangka_instrumen.skala_max), 2) as rata_nilai'), 'periode_ami.nama');
 
         // Temuan berulang: (unit, standar) di lebih dari 1 periode
         $temuanBerulang = DB::table('temuan_ami')
@@ -75,12 +79,15 @@ class AnalitikMutuController extends Controller implements HasMiddleware
             )->get()->keyBy('unit');
 
         $nilaiUnit = DB::table('audit_butir')
+            ->join('butir_instrumen', 'audit_butir.butir_instrumen_id', '=', 'butir_instrumen.id')
+            ->join('kerangka_instrumen', 'butir_instrumen.kerangka_instrumen_id', '=', 'kerangka_instrumen.id')
             ->join('jadwal_ami', 'audit_butir.jadwal_ami_id', '=', 'jadwal_ami.id')
             ->join('prodi', 'jadwal_ami.prodi_id', '=', 'prodi.id')
             ->whereNotNull('audit_butir.nilai_auditor')
+            ->where('kerangka_instrumen.skala_max', '>', 0)
             ->when($kaprodiId, fn ($q) => $q->where('prodi.kaprodi_id', $kaprodiId))
             ->groupBy('prodi.id', 'prodi.nama')
-            ->pluck(DB::raw('ROUND(AVG(audit_butir.nilai_auditor), 2)'), 'prodi.nama');
+            ->pluck(DB::raw('ROUND(AVG(audit_butir.nilai_auditor * 100.0 / kerangka_instrumen.skala_max), 2) as rata_nilai'), 'prodi.nama');
 
         $perUnit = $temuanUnit->map(fn ($r) => (object) [
             'unit' => $r->unit,

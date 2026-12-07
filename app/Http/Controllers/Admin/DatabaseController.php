@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
 
@@ -55,60 +54,7 @@ class DatabaseController extends Controller
     public function backup()
     {
         try {
-            $database = config('database.connections.mysql.database');
-            $username = config('database.connections.mysql.username');
-            $password = config('database.connections.mysql.password');
-            $host = config('database.connections.mysql.host');
-            $port = config('database.connections.mysql.port', 3306);
-
-            $filename = 'backup_' . date('Y-m-d_H-i-s') . '.sql';
-            $filepath = $this->backupPath . DIRECTORY_SEPARATOR . $filename;
-
-            // Get all tables
-            $tables = DB::select('SHOW TABLES');
-            $tableKey = 'Tables_in_' . $database;
-
-            $sql = "-- Database Backup\n";
-            $sql .= "-- Generated: " . date('Y-m-d H:i:s') . "\n";
-            $sql .= "-- Database: {$database}\n\n";
-            $sql .= "SET FOREIGN_KEY_CHECKS=0;\n\n";
-
-            foreach ($tables as $table) {
-                $tableName = $table->$tableKey;
-                
-                // Get create table statement
-                $createTable = DB::select("SHOW CREATE TABLE `{$tableName}`");
-                $sql .= "-- Table structure for `{$tableName}`\n";
-                $sql .= "DROP TABLE IF EXISTS `{$tableName}`;\n";
-                $sql .= $createTable[0]->{'Create Table'} . ";\n\n";
-
-                // Get table data
-                $rows = DB::table($tableName)->get();
-                
-                if ($rows->count() > 0) {
-                    $sql .= "-- Data for table `{$tableName}`\n";
-                    
-                    foreach ($rows as $row) {
-                        $rowArray = (array) $row;
-                        $values = array_map(function($value) {
-                            if ($value === null) {
-                                return 'NULL';
-                            }
-                            return "'" . addslashes($value) . "'";
-                        }, $rowArray);
-                        
-                        $columns = implode('`, `', array_keys($rowArray));
-                        $valuesStr = implode(', ', $values);
-                        
-                        $sql .= "INSERT INTO `{$tableName}` (`{$columns}`) VALUES ({$valuesStr});\n";
-                    }
-                    $sql .= "\n";
-                }
-            }
-
-            $sql .= "SET FOREIGN_KEY_CHECKS=1;\n";
-
-            File::put($filepath, $sql);
+            $filename = app(\App\Services\DatabaseBackup::class)->create();
 
             return redirect()->route('admin.database.index')
                 ->with('success', __('admin.backup_created', ['filename' => $filename]));

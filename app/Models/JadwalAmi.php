@@ -18,6 +18,7 @@ class JadwalAmi extends Model
     protected $fillable = [
         'periode_ami_id',
         'prodi_id',
+        'kerangka_instrumen_id',
         'tanggal_audit',
         'waktu_mulai',
         'waktu_selesai',
@@ -49,6 +50,39 @@ class JadwalAmi extends Model
     /**
      * Get penugasan auditor
      */
+    public function kerangka(): BelongsTo
+    {
+        return $this->belongsTo(KerangkaInstrumen::class, 'kerangka_instrumen_id');
+    }
+
+    /** Kerangka yang dipakai jadwal ini; bila belum dipilih, instrumen internal. */
+    public function kerangkaAktif(): ?KerangkaInstrumen
+    {
+        return $this->kerangka ?? KerangkaInstrumen::internal();
+    }
+
+    /**
+     * Butir aktif sesuai kerangka jadwal, dikelompokkan per Standar/Kriteria.
+     * Tiap grup: object {kode, nama, butir}.
+     */
+    public function butirUntukAudit(): \Illuminate\Support\Collection
+    {
+        $kerangka = $this->kerangkaAktif();
+        if (! $kerangka) {
+            return collect();
+        }
+
+        return ButirInstrumen::with('standarMutu')
+            ->where('kerangka_instrumen_id', $kerangka->id)
+            ->where('is_active', true)
+            ->get()
+            ->filter(fn ($b) => ! $b->standarMutu || $b->standarMutu->is_active)
+            ->sortBy(fn ($b) => sprintf('%06d-%06d-%06d', $b->standarMutu?->urutan ?? 0, $b->urutan, $b->id))
+            ->groupBy(fn ($b) => $b->kelompok)
+            ->map(fn ($items, $label) => (object) ['kode' => null, 'nama' => $label, 'butir' => $items->values()])
+            ->values();
+    }
+
     public function penugasan(): HasMany
     {
         return $this->hasMany(PenugasanAmi::class);

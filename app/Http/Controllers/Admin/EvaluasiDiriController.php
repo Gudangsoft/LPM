@@ -5,11 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AuditButir;
 use App\Models\BuktiAudit;
-use App\Models\ButirInstrumen;
 use App\Models\EvaluasiDiri;
 use App\Models\JadwalAmi;
 use App\Models\PeriodeAmi;
-use App\Models\StandarMutu;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
@@ -47,10 +45,8 @@ class EvaluasiDiriController extends Controller implements HasMiddleware
 
         $header = EvaluasiDiri::firstOrCreate(['jadwal_ami_id' => $jadwal->id]);
 
-        $standar = StandarMutu::active()->ordered()
-            ->with(['butir' => fn ($q) => $q->where('is_active', true)->orderBy('urutan')])
-            ->get()
-            ->filter(fn ($s) => $s->butir->isNotEmpty());
+        $standar = $jadwal->butirUntukAudit();
+        $kerangka = $jadwal->kerangkaAktif();
 
         $rows = AuditButir::where('jadwal_ami_id', $jadwal->id)
             ->with('bukti.uploader')
@@ -58,7 +54,7 @@ class EvaluasiDiriController extends Controller implements HasMiddleware
 
         $editable = $this->isEditable($jadwal, $header);
 
-        return view('admin.ami.evaluasi-diri.show', compact('jadwal', 'header', 'standar', 'rows', 'editable'));
+        return view('admin.ami.evaluasi-diri.show', compact('jadwal', 'kerangka', 'header', 'standar', 'rows', 'editable'));
     }
 
     public function save(Request $request, JadwalAmi $jadwal)
@@ -66,10 +62,13 @@ class EvaluasiDiriController extends Controller implements HasMiddleware
         $header = EvaluasiDiri::firstOrCreate(['jadwal_ami_id' => $jadwal->id]);
         $this->assertEditable($jadwal, $header);
 
+        $kerangka = $jadwal->kerangkaAktif();
+        $kualitatif = $kerangka?->isKualitatif() ?? false;
+
         $data = $request->validate([
             'catatan' => 'nullable|string',
             'butir' => 'array',
-            'butir.*.nilai_mandiri' => 'nullable|numeric|min:0|max:100',
+            'butir.*.nilai_mandiri' => $kualitatif ? ['nullable'] : ['nullable', 'numeric', 'min:' . ($kerangka?->skala_min ?? 0), 'max:' . ($kerangka?->skala_max ?? 100)],
             'butir.*.deskripsi_capaian' => 'nullable|string',
         ]);
 
@@ -77,7 +76,7 @@ class EvaluasiDiriController extends Controller implements HasMiddleware
             AuditButir::where('id', $auditButirId)
                 ->where('jadwal_ami_id', $jadwal->id)
                 ->update([
-                    'nilai_mandiri' => $vals['nilai_mandiri'] ?? null,
+                    'nilai_mandiri' => $kualitatif ? null : ($vals['nilai_mandiri'] ?? null),
                     'deskripsi_capaian' => $vals['deskripsi_capaian'] ?? null,
                     'diisi_auditee_at' => now(),
                 ]);
@@ -151,9 +150,7 @@ class EvaluasiDiriController extends Controller implements HasMiddleware
 
     private function ensureButirRows(JadwalAmi $jadwal): void
     {
-        $butirIds = ButirInstrumen::where('is_active', true)
-            ->whereHas('standarMutu', fn ($q) => $q->where('is_active', true))
-            ->pluck('id');
+        $butirIds = $jadwal->butirUntukAudit()->flatMap(fn ($g) => $g->butir->pluck('id'));
 
         $existing = AuditButir::where('jadwal_ami_id', $jadwal->id)->pluck('butir_instrumen_id')->all();
 

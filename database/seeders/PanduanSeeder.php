@@ -50,7 +50,8 @@ class PanduanSeeder extends Seeder
 <li>Menyimpan data akreditasi program studi di satu tempat dan menampilkannya secara transparan ke publik.</li>
 <li>Mendigitalkan proses Audit Mutu Internal (AMI) mulai dari penjadwalan, penugasan auditor, pencatatan temuan, hingga tindak lanjut dan verifikasi penutupan.</li>
 <li>Mengelola dokumen mutu dengan alur persetujuan (approval) dan riwayat versi, sehingga dokumen yang tayang ke publik sudah melalui proses review.</li>
-<li>Menyediakan laporan yang bisa diunduh (CSV) untuk kebutuhan rapat tinjauan manajemen maupun asesmen eksternal.</li>
+<li>Mendukung instrumen internal maupun instrumen LAM (PTIP, Teknik, LAMEMBA) lewat evaluasi diri dan lembar kerja audit.</li>
+<li>Menyediakan laporan yang bisa diunduh (CSV, serta Laporan AMI PDF/Word dan ekspor ke format LK LAM) untuk rapat tinjauan manajemen maupun asesmen eksternal.</li>
 </ul>
 <p>Buku panduan ini ditulis untuk semua peran pengguna (Admin, Auditor, Kepala Program Studi/Kaprodi, dan Viewer). Setiap bab akan menyebutkan peran mana saja yang relevan dengan fitur yang dibahas.</p>
 HTML,
@@ -76,7 +77,7 @@ HTML,
                 'judul' => 'Mengenal Peran & Hak Akses',
                 'icon' => 'bi-people',
                 'konten' => <<<'HTML'
-<p>Sistem menggunakan empat peran (role) dengan hak akses berbeda. Setiap menu dan tombol aksi di panel admin otomatis disesuaikan dengan hak akses (permission) peran Anda — jika suatu menu tidak muncul di sidebar, berarti akun Anda memang tidak memiliki izin untuk fitur tersebut.</p>
+<p>Sistem menggunakan beberapa peran (role) — empat utama di bawah ini, serta peran tambahan Asesor dan Dosen dengan akses terbatas yang diatur Administrator. Tiap peran memiliki hak akses berbeda. Setiap menu dan tombol aksi di panel admin otomatis disesuaikan dengan hak akses (permission) peran Anda — jika suatu menu tidak muncul di sidebar, berarti akun Anda memang tidak memiliki izin untuk fitur tersebut.</p>
 <table class="table table-bordered">
 <thead><tr><th>Peran</th><th>Deskripsi</th><th>Contoh hak akses</th></tr></thead>
 <tbody>
@@ -196,7 +197,7 @@ HTML,
 <p><em>Relevan untuk: Administrator (kelola).</em></p>
 <p><strong>Jadwal Audit</strong> menentukan kapan sebuah program studi diaudit, dalam periode AMI mana, dan siapa saja auditor yang ditugaskan. Alurnya:</p>
 <ol>
-<li>Buat jadwal baru: pilih Prodi, Periode AMI, dan tanggal audit.</li>
+<li>Buat jadwal baru: pilih Prodi, Periode AMI, tanggal audit, dan <strong>Instrumen Audit</strong> (kerangka; kosong berarti Internal SPMI). Instrumen terkunci setelah penilaian mulai terisi.</li>
 <li>Tambahkan satu atau beberapa auditor ke jadwal tersebut (tombol <strong>Add Auditor</strong>). Setiap penambahan ini membuat sebuah <em>penugasan</em> untuk auditor terkait, berstatus menunggu respon.</li>
 <li>Auditor yang ditugaskan akan melihat dan merespon penugasan ini lewat menu <strong>Penugasan Saya</strong> miliknya sendiri (lihat bab berikutnya).</li>
 <li>Status jadwal (mis. terjadwal/berlangsung/selesai) dapat diperbarui melalui tombol <strong>Update Status</strong> seiring berjalannya audit.</li>
@@ -230,6 +231,58 @@ HTML,
 <li><strong>Dokumen</strong> — dokumen mutu (opsional) bisa ditandai termasuk bukti standar mutu yang mana.</li>
 </ul>
 <p>Administrator dapat menambah, mengubah urutan, menonaktifkan, atau menghapus standar mutu. Standar mutu yang masih dipakai oleh temuan atau dokumen <strong>tidak dapat dihapus</strong> — sistem akan menampilkan pesan penolakan agar data yang sudah terhubung tidak menjadi rusak (data terhubung dari tabel lain hilang rujukannya).</p>
+HTML,
+            ],
+            [
+                'kategori' => 'Audit Mutu Internal (AMI)',
+                'judul' => 'Instrumen Audit & Kerangka LAM',
+                'icon' => 'bi-clipboard-data',
+                'konten' => <<<'HTML'
+<p><em>Relevan untuk: Administrator (kelola), peran lain (lihat).</em></p>
+<p>Butir yang dinilai dalam audit dikelompokkan ke dalam <strong>Kerangka Instrumen</strong>. Setiap jadwal audit memilih satu kerangka:</p>
+<ul>
+<li><strong>Internal SPMI</strong> — bawaan sistem; butir dikelompokkan per Standar Mutu, nilai 0–100.</li>
+<li><strong>LAM PTIP dan LAM Teknik</strong> — butir dikelompokkan per Kriteria, skor 0–4, tersedia per jenjang (D3, D4, Magister Terapan), dengan bobot tiap butir.</li>
+<li><strong>LAMEMBA</strong> — kualitatif: tanpa skor angka; yang diisi adalah deskripsi capaian, bukti, dan catatan.</li>
+</ul>
+<p>Instrumen LAM bersifat <em>opsional</em> dan tidak terpasang otomatis, sehingga tiap kampus memakai kerangka yang sesuai. Cara mengelolanya lewat menu <strong>Kelola Kerangka</strong>:</p>
+<ol>
+<li><strong>Tambah dari Preset LAM</strong> — pasang kerangka beserta butirnya dari preset yang tersedia.</li>
+<li><strong>Buat kerangka sendiri</strong> — isi kode, nama, lembaga, jenjang, tipe penilaian (skala/kualitatif) dan rentang skala.</li>
+<li><strong>Import Excel</strong> — pada daftar Butir Instrumen, pilih kerangka lalu <strong>Import</strong>. Unduh template terlebih dulu; import bersifat idempoten (kode butir yang sama diperbarui, bukan digandakan).</li>
+</ol>
+<p>Mengubah kerangka memerlukan izin <code>standar-mutu.manage</code>; melihatnya memerlukan <code>standar-mutu.view</code>.</p>
+HTML,
+            ],
+            [
+                'kategori' => 'Audit Mutu Internal (AMI)',
+                'judul' => 'Evaluasi Diri (Kaprodi)',
+                'icon' => 'bi-pencil-square',
+                'konten' => <<<'HTML'
+<p><em>Relevan untuk: Kepala Program Studi (dan Administrator).</em></p>
+<p>Sebelum audit, Kaprodi mengisi <strong>Evaluasi Diri</strong> pada jadwal prodinya:</p>
+<ol>
+<li>Untuk tiap butir, isi <strong>nilai mandiri</strong> sesuai skala kerangka (tidak ada kolom nilai pada instrumen kualitatif), <strong>deskripsi capaian</strong>, dan <strong>bukti</strong> berupa tautan atau berkas (maksimal 10 MB).</li>
+<li>Gunakan <strong>Simpan Draft</strong> untuk menyimpan sementara dan melanjutkan nanti.</li>
+<li>Bila sudah lengkap, klik <strong>Kirim</strong>. Evaluasi yang sudah dikirim <strong>tidak dapat diubah lagi</strong>.</li>
+</ol>
+<p>Hanya Administrator dan Kaprodi dari prodi yang bersangkutan yang dapat mengisinya. Sistem mengirim pengingat otomatis bila evaluasi diri belum dikirim mendekati tenggat.</p>
+HTML,
+            ],
+            [
+                'kategori' => 'Audit Mutu Internal (AMI)',
+                'judul' => 'Lembar Kerja Audit (Auditor)',
+                'icon' => 'bi-journal-check',
+                'konten' => <<<'HTML'
+<p><em>Relevan untuk: Auditor yang ditugaskan (dan Administrator).</em></p>
+<p><strong>Lembar Kerja Audit</strong> dipakai auditor memverifikasi isian Evaluasi Diri. Untuk tiap butir auditor dapat mengisi:</p>
+<ul>
+<li><strong>Nilai auditor</strong> sesuai skala kerangka (tidak ada pada LAMEMBA).</li>
+<li><strong>Status verifikasi</strong>: Sesuai, Perlu Perbaikan, atau Tidak Sesuai.</li>
+<li><strong>Catatan</strong> auditor dan <strong>validasi bukti</strong> (valid/tidak valid).</li>
+<li>Tombol <strong>Buat Temuan</strong> untuk langsung mencatat temuan dari butir yang bermasalah (lihat bab Mencatat Temuan Audit).</li>
+</ul>
+<p>Hanya auditor yang ditugaskan pada jadwal tersebut dan Administrator yang dapat mengisi lembar ini. Hasilnya menjadi dasar Laporan AMI (lihat bab Laporan).</p>
 HTML,
             ],
             [
@@ -336,8 +389,26 @@ HTML,
 <li><strong>Laporan Tindak Lanjut</strong> — seluruh tindak lanjut beserta status, siapa yang mengajukan, siapa yang mereview, dan catatan reviewer.</li>
 <li><strong>Laporan Akreditasi</strong> — status akreditasi seluruh program studi beserta lembaga, peringkat, nomor SK, dan tanggal berlaku.</li>
 </ul>
-<p>Semua peran yang login (Auditor/Kaprodi/Viewer) dapat <em>membuka</em> halaman Laporan untuk melihat menu ini, namun tombol <strong>Export CSV</strong> hanya bisa dijalankan oleh <strong>Administrator</strong>. Ini memastikan data mentah dalam jumlah besar hanya bisa diunduh oleh pihak yang berwenang.</p>
+<p>Semua peran yang login (Auditor/Kaprodi/Viewer) dapat <em>membuka</em> halaman Laporan untuk melihat menu ini, namun tombol <strong>Export CSV</strong> (dan unduhan Laporan AMI PDF/Word/LK) hanya bisa dijalankan oleh peran yang memiliki izin <code>laporan.export</code>, yaitu <strong>Administrator</strong>. Ini memastikan data mentah dalam jumlah besar hanya bisa diunduh oleh pihak yang berwenang.</p>
 <p>File CSV yang dihasilkan sudah menyertakan penanda encoding UTF-8, sehingga karakter Indonesia (misalnya "kadaluarsa", nama dengan huruf khusus) tetap terbaca benar saat dibuka di Microsoft Excel.</p>
+HTML,
+            ],
+
+            // ============================================================
+            // LAPORAN AMI
+            // ============================================================
+            [
+                'kategori' => 'Laporan',
+                'judul' => 'Laporan AMI (PDF, Word & LK LAM)',
+                'icon' => 'bi-file-earmark-richtext',
+                'konten' => <<<'HTML'
+<p><em>Relevan untuk: Administrator (unduh), peran lain (lihat menu).</em></p>
+<p>Pada halaman <strong>Laporan</strong>, bagian <strong>Laporan AMI</strong> membuat laporan otomatis untuk satu jadwal audit (satu prodi pada satu periode). Pilih jadwal, lalu unduh:</p>
+<ul>
+<li><strong>PDF</strong> dan <strong>Word</strong> — berisi identitas audit, tim auditor, ringkasan nilai per Standar/Kriteria, hasil verifikasi per butir, temuan beserta tindak lanjut, kesimpulan, dan kolom tanda tangan. Kop surat memakai nama, alamat, dan logo dari menu <strong>Pengaturan</strong> (format PNG/JPG/GIF).</li>
+<li><strong>Ekspor LK LAM</strong> — mengisi berkas Excel Laporan Kinerja asli LAM (kolom skor dan catatan) dengan nilai auditor. Rumus bawaan template tetap bekerja. Butir majemuk (skornya dihitung dari beberapa butir) dikosongkan agar dihitung oleh template. Tombol ini hanya ada untuk jadwal berinstrumen LAM yang template-nya terpasang.</li>
+</ul>
+<p>Pada instrumen LAM berskala, laporan juga memuat <strong>nilai akreditasi</strong> (skor × bobot dibandingkan nilai maksimum). Instrumen LAMEMBA yang kualitatif tidak menampilkan nilai angka. Mengunduh laporan memerlukan izin <code>laporan.export</code>.</p>
 HTML,
             ],
 
@@ -369,6 +440,21 @@ HTML,
             // BANTUAN
             // ============================================================
             [
+                'kategori' => 'Administrasi Sistem',
+                'judul' => 'Cadangan Database',
+                'icon' => 'bi-hdd',
+                'konten' => <<<'HTML'
+<p><em>Relevan untuk: Administrator.</em></p>
+<p>Menu <strong>Database</strong> menyediakan pencadangan dan pemulihan data sistem:</p>
+<ul>
+<li><strong>Cadangan otomatis</strong> — dibuat setiap hari pukul 01:30 dan hanya 14 cadangan terbaru yang disimpan. Penjadwal (cron) server harus aktif.</li>
+<li><strong>Cadangan manual</strong> — tombol <strong>Backup</strong> membuat cadangan saat itu juga; berkas dapat diunduh.</li>
+<li><strong>Unggah &amp; pulihkan</strong> — berkas cadangan dapat diunggah, lalu dipulihkan lewat tombol <strong>Restore</strong>. Pemulihan menimpa data yang ada, jadi buat cadangan terbaru lebih dulu.</li>
+</ul>
+<p>Langkah pemasangan server (cron, queue worker, email) ada di berkas <code>docs/PEMASANGAN.md</code>.</p>
+HTML,
+            ],
+            [
                 'kategori' => 'Bantuan',
                 'judul' => 'Pertanyaan Umum (FAQ)',
                 'icon' => 'bi-question-circle',
@@ -379,6 +465,10 @@ HTML,
 <p><strong>Kenapa status akreditasi sebuah prodi berubah sendiri menjadi "kadaluarsa"?</strong><br>Sistem memeriksa tanggal kedaluwarsa setiap hari secara otomatis. Jika tanggal tersebut sudah lewat, status diperbarui otomatis agar data akreditasi yang ditampilkan — termasuk ke publik — selalu akurat tanpa perlu diubah manual satu per satu.</p>
 <p><strong>Saya Auditor/Kaprodi/Viewer, kenapa tidak bisa mengunduh Laporan CSV padahal menunya terlihat?</strong><br>Melihat menu Laporan dan mengunduh isinya adalah dua izin terpisah. Saat ini hanya Administrator yang memiliki izin unduh (export), untuk menjaga data mentah dalam jumlah besar tidak tersebar bebas.</p>
 <p><strong>Berkas apa saja yang boleh diunggah untuk bukti temuan atau dokumen?</strong><br>Format yang didukung adalah PDF, Word (doc/docx), dan untuk bukti temuan juga gambar (jpg/jpeg/png), dengan ukuran maksimal 10 MB per berkas.</p>
+<p><strong>Kenapa Instrumen Audit pada jadwal tidak bisa diganti?</strong><br>Setelah Kaprodi atau Auditor mulai mengisi penilaian, instrumen jadwal dikunci agar nilai yang sudah masuk tidak tercampur dengan butir instrumen lain. Jika memang harus diganti, buat jadwal baru untuk prodi dan periode tersebut.</p>
+<p><strong>Kenapa tombol Ekspor LK LAM tidak muncul?</strong><br>Tombol ini hanya tampil bila jadwal memakai instrumen LAM dan berkas template LK dari LAM tersebut sudah tersedia di server (folder <code>data/</code>). Hubungi Administrator untuk memasangnya.</p>
+<p><strong>Kenapa instrumen LAMEMBA tidak punya kolom nilai?</strong><br>LAMEMBA bersifat kualitatif: yang diisi adalah deskripsi capaian, bukti, dan catatan verifikasi, tanpa skor angka.</p>
+<p><strong>Siapa yang boleh mengunduh laporan AMI (PDF/Word/LK)?</strong><br>Sama seperti CSV, pengunduhan membutuhkan izin <code>laporan.export</code>. Peran lain hanya dapat melihat menu Laporan.</p>
 <p>Jika pertanyaan Anda belum terjawab di sini, hubungi Administrator LPM.</p>
 HTML,
             ],

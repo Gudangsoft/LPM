@@ -1,9 +1,28 @@
 @csrf
+@php
+    $kerangkaDipilih = (int) old('kerangka_instrumen_id', $butir->kerangka_instrumen_id ?? $kerangkaId);
+    $internalIds = $kerangkas->where('is_internal', true)->pluck('id')->all();
+@endphp
+<div class="mb-3">
+    <label class="form-label">Instrumen <span class="text-danger">*</span></label>
+    <select name="kerangka_instrumen_id" id="kerangkaSelect" class="form-select @error('kerangka_instrumen_id') is-invalid @enderror" required>
+        @foreach($kerangkas as $k)
+        <option value="{{ $k->id }}" data-internal="{{ $k->is_internal ? 1 : 0 }}" {{ $kerangkaDipilih === $k->id ? 'selected' : '' }}>{{ $k->nama }} (skala {{ $k->skala_label }})</option>
+        @endforeach
+    </select>
+    @error('kerangka_instrumen_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+</div>
+
 <div class="row">
     <div class="col-md-8">
-        <div class="mb-3">
+        <div class="mb-3" id="kriteriaGroup">
+            <label class="form-label">Kriteria <span class="text-danger">*</span></label>
+            <input type="text" name="kriteria" value="{{ old('kriteria', $butir->kriteria ?? '') }}" class="form-control @error('kriteria') is-invalid @enderror" placeholder="Kriteria 1. Visi, Misi, Tujuan dan Strategi">
+            @error('kriteria')<div class="invalid-feedback">{{ $message }}</div>@enderror
+        </div>
+        <div class="mb-3" id="standarGroup">
             <label class="form-label">Standar Mutu <span class="text-danger">*</span></label>
-            <select name="standar_mutu_id" class="form-select @error('standar_mutu_id') is-invalid @enderror" required>
+            <select name="standar_mutu_id" class="form-select @error('standar_mutu_id') is-invalid @enderror">
                 <option value="">— pilih —</option>
                 @foreach($standarMutus as $s)
                 <option value="{{ $s->id }}" {{ (string) old('standar_mutu_id', $butir->standar_mutu_id ?? request('standar_mutu_id')) === (string) $s->id ? 'selected' : '' }}>
@@ -74,5 +93,17 @@
 
 <div class="d-flex gap-2">
     <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>{{ __('admin.save') }}</button>
-    <a href="{{ route('admin.ami.instrumen.index') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>{{ __('admin.back') }}</a>
+    <a href="{{ route('admin.ami.instrumen.index', ['kerangka_id' => $kerangkaDipilih]) }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>{{ __('admin.back') }}</a>
 </div>
+<script>
+    (function () {
+        var sel = document.getElementById('kerangkaSelect');
+        function sync() {
+            var internal = sel.options[sel.selectedIndex].dataset.internal === '1';
+            document.getElementById('standarGroup').style.display = internal ? '' : 'none';
+            document.getElementById('kriteriaGroup').style.display = internal ? 'none' : '';
+        }
+        sel.addEventListener('change', sync);
+        sync();
+    })();
+</script>

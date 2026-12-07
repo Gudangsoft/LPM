@@ -50,6 +50,8 @@
                     </div>
                 </div>
 
+                @include('admin.ami.jadwal._kerangka-field')
+
                 <div class="row">
                     <div class="col-md-4 mb-3">
                         <label for="tanggal_audit" class="form-label">Tanggal Audit <span class="text-danger">*</span></label>

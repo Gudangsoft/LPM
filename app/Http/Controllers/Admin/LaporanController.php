@@ -4,6 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Akreditasi;
+use App\Models\JadwalAmi;
+use App\Services\LaporanAmiBuilder;
+use App\Services\LaporanAmiWord;
+use App\Services\LkLamExporter;
+use Barryvdh\DomPDF\Facade\Pdf;
 use App\Models\TemuanAmi;
 use App\Models\TindakLanjut;
 use Illuminate\Routing\Controllers\HasMiddleware;
@@ -15,13 +20,20 @@ class LaporanController extends Controller implements HasMiddleware
     {
         return [
             new Middleware('permission:laporan-ami.view', only: ['index']),
-            new Middleware('permission:laporan.export', only: ['exportTemuan', 'exportTindakLanjut', 'exportAkreditasi']),
+            new Middleware('permission:laporan.export', only: ['exportTemuan', 'exportTindakLanjut', 'exportAkreditasi', 'amiPdf', 'amiWord', 'amiLk']),
         ];
     }
 
     public function index()
     {
-        return view('admin.laporan.index');
+        $jadwals = JadwalAmi::with(['prodi', 'periodeAmi'])
+            ->orderByDesc('tanggal_audit')
+            ->get();
+
+        $exporter = app(LkLamExporter::class);
+        $bisaLk = $jadwals->mapWithKeys(fn ($j) => [$j->id => $exporter->canExport($j->kerangkaAktif())]);
+
+        return view('admin.laporan.index', compact('jadwals', 'bisaLk'));
     }
 
     public function exportTemuan()
@@ -96,6 +108,38 @@ class LaporanController extends Controller implements HasMiddleware
                 ]);
             }
         });
+    }
+
+    public function amiPdf(JadwalAmi $jadwal, LaporanAmiBuilder $builder)
+    {
+        $d = $builder->build($jadwal);
+
+        return Pdf::loadView('admin.laporan.ami-pdf', ['d' => $d])
+            ->setPaper('a4', 'portrait')
+            ->download($this->amiFilename($d, 'pdf'));
+    }
+
+    public function amiWord(JadwalAmi $jadwal, LaporanAmiBuilder $builder, LaporanAmiWord $word)
+    {
+        $d = $builder->build($jadwal);
+
+        return response()->download($word->make($d), $this->amiFilename($d, 'docx'))->deleteFileAfterSend(true);
+    }
+
+    /** Unduh LK LAM asli (Excel) yang sudah terisi skor dan catatan auditor. */
+    public function amiLk(JadwalAmi $jadwal, LkLamExporter $exporter)
+    {
+        $hasil = $exporter->make($jadwal);
+        $kode = $jadwal->kerangkaAktif()->kode;
+
+        return response()
+            ->download($hasil['path'], \Illuminate\Support\Str::slug("lk-{$kode}-{$jadwal->prodi?->nama}-{$jadwal->periodeAmi?->nama}") . '.xlsx')
+            ->deleteFileAfterSend(true);
+    }
+
+    private function amiFilename(array $d, string $ext): string
+    {
+        return \Illuminate\Support\Str::slug("laporan-ami-{$d['prodi']}-{$d['periode']}") . '.' . $ext;
     }
 
     private function streamCsv(string $filename, \Closure $writeRows)

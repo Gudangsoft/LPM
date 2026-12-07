@@ -1,59 +1,30 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SPMI-AMI — Sistem Penjaminan Mutu Internal & Audit Mutu Internal
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi Laravel untuk siklus SPMI/AMI perguruan tinggi: periode dan jadwal audit, penugasan auditor,
+evaluasi diri, lembar kerja audit, temuan dan tindak lanjut, RTM, akreditasi, DKPS, serta laporan
+(PDF/Word/Excel).
 
-## About Laravel
+## Fitur utama
+- **Instrumen audit fleksibel**: Internal SPMI, instrumen LAM (PTIP, Teknik, LAMEMBA; per jenjang),
+  atau instrumen kampus sendiri, berskala angka atau kualitatif. Import butir dari Excel.
+- **Laporan AMI otomatis** (PDF dan Word) dengan kop dan logo institusi, nilai akreditasi terbobot.
+- **Ekspor ke format LK LAM asli** terisi skor dan catatan auditor.
+- Notifikasi email (tenggat, tindak lanjut), jejak audit, cadangan database terjadwal.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Pasang & jalankan
+Lihat [docs/PEMASANGAN.md](docs/PEMASANGAN.md) (instalasi produksi) dan jalankan pengujian dengan:
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+```bash
+composer install
+php artisan test
+```
+Pengujian memakai SQLite dalam memori dan tidak menyentuh database pengembangan.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
-
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-## Laravel Sponsors
-
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
-
-### Premium Partners
-
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Perintah artisan penting
+| Perintah | Fungsi |
+|---|---|
+| `spmi:install` | Siapkan instalasi baru + satu akun administrator (tanpa data contoh) |
+| `instrumen:import <KODE> <berkas.xlsx>` | Impor butir dari LK LAM / template ke sebuah kerangka |
+| `db:backup` | Cadangan database + pangkas cadangan lama (dijadwalkan harian) |
+| `ami:check-deadlines` | Cek tenggat AMI dan kirim notifikasi (dijadwalkan harian) |
+| `spmi:reset-data` | Kosongkan data transaksi/dummy (hati-hati) |

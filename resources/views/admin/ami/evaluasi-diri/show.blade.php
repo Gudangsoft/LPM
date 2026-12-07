@@ -31,6 +31,8 @@
         <div class="alert alert-info"><i class="bi bi-lock me-1"></i>Mode lihat saja (sudah dikirim atau bukan unit Anda).</div>
     @endif
 
+    <div class="alert alert-secondary py-2 small"><i class="bi bi-clipboard-data me-1"></i>Instrumen: <strong>{{ $kerangka->nama ?? '-' }}</strong> &middot; Skala: <strong>{{ $kerangka->skala_label ?? '-' }}</strong>@if($kerangka?->isKualitatif()) &middot; penilaian berupa narasi dan status verifikasi, tanpa skor.@endif</div>
+
     @if($standar->isEmpty())
         <div class="alert alert-warning">Belum ada butir instrumen aktif. Isi <a href="{{ route('admin.ami.instrumen.index') }}">Instrumen Audit</a> terlebih dahulu.</div>
     @else
@@ -44,8 +46,9 @@
             @foreach($s->butir as $b)
             @php $row = $rows[$b->id] ?? null; @endphp
             <div class="border rounded p-3 mb-3">
-                <div class="fw-semibold mb-1">{{ $b->kode ? $b->kode.'. ' : '' }}{{ $b->pertanyaan }}</div>
-                @if($b->indikator)<div class="text-muted small mb-2">Indikator: {{ $b->indikator }}</div>@endif
+                @if($b->sasaran_mutu)<span class="badge bg-light text-dark border mb-1">{{ $b->sasaran_mutu }}</span>@endif
+                <div class="fw-semibold mb-1" style="white-space: pre-line">{{ $b->kode ? $b->kode.'. ' : '' }}{{ $b->pertanyaan }}</div>
+                @if($b->indikator)<details class="mb-2"><summary class="small text-primary" style="cursor:pointer">Lihat indikator / rubrik penilaian</summary><div class="text-muted small mt-1" style="white-space: pre-line">{{ $b->indikator }}</div></details>@endif
                 <div class="small text-muted mb-2">
                     @if($b->target)Target: <strong>{{ $b->target }}</strong> &nbsp;|&nbsp; @endif
                     Bobot: {{ rtrim(rtrim(number_format($b->bobot, 2), '0'), '.') }}
@@ -53,13 +56,15 @@
                 </div>
 
                 <div class="row g-2">
+                    @unless($kerangka?->isKualitatif())
                     <div class="col-md-3">
-                        <label class="form-label small mb-1">Nilai Mandiri</label>
-                        <input form="edSave" type="number" step="0.01" min="0" name="butir[{{ $row->id }}][nilai_mandiri]"
+                        <label class="form-label small mb-1">Nilai Mandiri ({{ $kerangka->skala_label ?? '' }})</label>
+                        <input form="edSave" type="number" step="0.01" min="{{ $kerangka->skala_min ?? 0 }}" max="{{ $kerangka->skala_max ?? 100 }}" name="butir[{{ $row->id }}][nilai_mandiri]"
                                value="{{ old("butir.{$row->id}.nilai_mandiri", $row->nilai_mandiri) }}"
                                class="form-control form-control-sm" {{ $editable ? '' : 'disabled' }}>
                     </div>
-                    <div class="col-md-9">
+                    @endunless
+                    <div class="{{ $kerangka?->isKualitatif() ? 'col-md-12' : 'col-md-9' }}">
                         <label class="form-label small mb-1">Deskripsi Capaian</label>
                         <textarea form="edSave" name="butir[{{ $row->id }}][deskripsi_capaian]" rows="2"
                                   class="form-control form-control-sm" {{ $editable ? '' : 'disabled' }}>{{ old("butir.{$row->id}.deskripsi_capaian", $row->deskripsi_capaian) }}</textarea>

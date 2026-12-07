@@ -65,6 +65,7 @@ class JadwalAmiController extends Controller implements HasMiddleware
         $validated = $request->validate([
             'periode_ami_id' => 'required|exists:periode_ami,id',
             'prodi_id' => 'required|exists:prodi,id',
+            'kerangka_instrumen_id' => 'nullable|exists:kerangka_instrumen,id',
             'tanggal_audit' => 'required|date',
             'waktu_mulai' => 'required|date_format:H:i',
             'waktu_selesai' => 'required|date_format:H:i|after:waktu_mulai',
@@ -119,6 +120,7 @@ class JadwalAmiController extends Controller implements HasMiddleware
         $validated = $request->validate([
             'periode_ami_id' => 'required|exists:periode_ami,id',
             'prodi_id' => 'required|exists:prodi,id',
+            'kerangka_instrumen_id' => 'nullable|exists:kerangka_instrumen,id',
             'tanggal_audit' => 'required|date',
             'waktu_mulai' => 'required|date_format:H:i',
             'waktu_selesai' => 'required|date_format:H:i|after:waktu_mulai',
@@ -126,6 +128,12 @@ class JadwalAmiController extends Controller implements HasMiddleware
             'status' => 'required|in:terjadwal,berlangsung,selesai,ditunda,batal',
             'catatan' => 'nullable|string',
         ]);
+
+        $kerangkaBaru = $validated['kerangka_instrumen_id'] ?? null;
+        if ((int) $kerangkaBaru !== (int) $jadwal->kerangka_instrumen_id
+            && $jadwal->auditButir()->where(fn ($q) => $q->whereNotNull('nilai_mandiri')->orWhereNotNull('nilai_auditor')->orWhere('status_verifikasi', '!=', 'belum')->orWhereNotNull('deskripsi_capaian'))->exists()) {
+            return back()->withInput()->withErrors(['kerangka_instrumen_id' => 'Instrumen tidak dapat diganti karena penilaian sudah mulai diisi.']);
+        }
 
         $jadwal->update($validated);
 

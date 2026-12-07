@@ -29,6 +29,7 @@ use App\Http\Controllers\Admin\AkreditasiController;
 use App\Http\Controllers\Admin\PeriodeAmiController;
 use App\Http\Controllers\Admin\AmiDashboardController;
 use App\Http\Controllers\Admin\ButirInstrumenController;
+use App\Http\Controllers\Admin\KerangkaInstrumenController;
 use App\Http\Controllers\Admin\MonitoringController;
 use App\Http\Controllers\Admin\AuditTrailController;
 use App\Http\Controllers\Admin\EvaluasiDiriController;
@@ -233,7 +234,16 @@ Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () 
         Route::get('audit-trail', [AuditTrailController::class, 'index'])->name('audit-trail')
             ->middleware('permission:audit-trail.view');
 
-        // Instrumen Audit (butir per Standar Mutu)
+        // Kerangka instrumen (Internal SPMI + LAM) dan import butir dari Excel
+        Route::get('kerangka-instrumen/preset', [KerangkaInstrumenController::class, 'preset'])->name('kerangka.preset');
+        Route::post('kerangka-instrumen/preset', [KerangkaInstrumenController::class, 'storePreset'])->name('kerangka.preset.store');
+        Route::resource('kerangka-instrumen', KerangkaInstrumenController::class)->except(['show'])
+            ->names('kerangka')->parameters(['kerangka-instrumen' => 'kerangka']);
+        Route::get('instrumen/kerangka/{kerangka}/import', [ButirInstrumenController::class, 'importForm'])->name('instrumen.import');
+        Route::post('instrumen/kerangka/{kerangka}/import', [ButirInstrumenController::class, 'import'])->name('instrumen.import.store');
+        Route::get('instrumen/kerangka/{kerangka}/template', [ButirInstrumenController::class, 'template'])->name('instrumen.template');
+
+        // Instrumen Audit (butir per Standar Mutu / Kriteria LAM)
         Route::resource('instrumen', ButirInstrumenController::class)->except(['show'])
             ->parameters(['instrumen' => 'instrumen']);
 
@@ -340,6 +350,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () 
         Route::get('temuan/export', [LaporanController::class, 'exportTemuan'])->name('temuan.export');
         Route::get('tindak-lanjut/export', [LaporanController::class, 'exportTindakLanjut'])->name('tindak-lanjut.export');
         Route::get('akreditasi/export', [LaporanController::class, 'exportAkreditasi'])->name('akreditasi.export');
+        Route::get('ami/{jadwal}/pdf', [LaporanController::class, 'amiPdf'])->name('ami.pdf');
+        Route::get('ami/{jadwal}/word', [LaporanController::class, 'amiWord'])->name('ami.word');
+        Route::get('ami/{jadwal}/lk', [LaporanController::class, 'amiLk'])->name('ami.lk');
     });
 
     // Buku Panduan - permission-gated per-action, not wrapped in the 'admin'

@@ -9,3 +9,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('ami:check-deadlines')->dailyAt('07:00');
+Schedule::command('db:backup --keep=14')->dailyAt('01:30');

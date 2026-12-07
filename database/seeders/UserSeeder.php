@@ -13,6 +13,13 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
+        // Akun contoh ber-sandi 'password' tidak boleh pernah ada di produksi; gunakan `php artisan spmi:install`.
+        if (app()->isProduction()) {
+            $this->command?->warn('UserSeeder dilewati di produksi. Gunakan: php artisan spmi:install');
+
+            return;
+        }
+
         User::create([
             'name' => 'Administrator',
             'email' => 'admin@lpm.ac.id',

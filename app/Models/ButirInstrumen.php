@@ -15,7 +15,10 @@ class ButirInstrumen extends Model
     protected $table = 'butir_instrumen';
 
     protected $fillable = [
+        'kerangka_instrumen_id',
         'standar_mutu_id',
+        'kriteria',
+        'sasaran_mutu',
         'kode',
         'pertanyaan',
         'indikator',
@@ -34,6 +37,21 @@ class ButirInstrumen extends Model
     public function standarMutu(): BelongsTo
     {
         return $this->belongsTo(StandarMutu::class);
+    }
+
+    public function kerangka(): BelongsTo
+    {
+        return $this->belongsTo(KerangkaInstrumen::class, 'kerangka_instrumen_id');
+    }
+
+    /** Nama kelompok butir: Standar Mutu (internal) atau Kriteria (LAM). */
+    public function getKelompokAttribute(): string
+    {
+        if ($this->standarMutu) {
+            return trim(($this->standarMutu->kode ? $this->standarMutu->kode . ' — ' : '') . $this->standarMutu->nama);
+        }
+
+        return $this->kriteria ?: 'Tanpa kriteria';
     }
 
     public function scopeActive($query)
