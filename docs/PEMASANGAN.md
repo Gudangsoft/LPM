@@ -19,6 +19,33 @@ php artisan storage:link
 ```
 Pastikan `APP_ENV=production` dan `APP_DEBUG=false`.
 
+### Konfigurasi Nginx
+Tanpa `try_files`, hanya halaman `/` yang terbuka dan semua alamat lain (`/profil`, `/visi-misi`,
+`/login`) menampilkan "404 Not Found nginx".
+```nginx
+server {
+    listen 80;
+    server_name ppmb.polipangkep.id;
+    root /var/www/spmi/public;          # harus folder public
+    index index.php;
+    client_max_body_size 20M;
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location ~ \.php$ {
+        include fastcgi_params;
+        fastcgi_pass unix:/run/php/php8.3-fpm.sock;   # sesuaikan versi PHP
+        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+    }
+
+    location ~ /\.(?!well-known) { deny all; }
+}
+```
+Uji dan muat ulang: `sudo nginx -t && sudo systemctl reload nginx`. Setelah mengubah `.env` atau rute,
+jalankan `php artisan optimize:clear`.
+
 ## 3. Database dan data awal
 ```bash
 php artisan migrate --force
