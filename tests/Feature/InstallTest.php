@@ -31,6 +31,12 @@ class InstallTest extends TestCase
         $this->assertSame('Politeknik Uji', Pengaturan::get('footer_text'));
         $this->assertSame('LPM Uji', Pengaturan::get('site_name'));
         $this->assertSame(1, KerangkaInstrumen::count(), 'Hanya Internal SPMI yang terpasang otomatis.');
+
+        // Menu Kebijakan/Manual/Formulir SPMI harus tertaut ke modul Dokumen, bukan "coming soon".
+        foreach (['kebijakan-spmi', 'manual-spmi', 'formulir'] as $slug) {
+            $this->assertDatabaseHas('jenis_dokumen', ['slug' => $slug]);
+        }
+        $this->assertDatabaseMissing('menus', ['lokasi' => 'admin', 'url' => '/admin/coming-soon/kebijakan-spmi']);
     }
 
     public function test_instalasi_ditolak_bila_sandi_pendek_atau_email_tidak_valid(): void

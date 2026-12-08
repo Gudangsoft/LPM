@@ -27,7 +27,7 @@ class InstallSpmi extends Command
 
     /** Seeder data sistem, urut. Semua idempoten dan tanpa data dummy. */
     private const SEEDERS = [
-        'RolePermissionSeeder', 'MenuSeeder', 'MenuPermissionSeeder', 'AmiMenuSeeder', 'StatistikMenuSeeder',
+        'RolePermissionSeeder', 'MenuSeeder', 'MenuPermissionSeeder', 'JenisDokumenSeeder', 'AmiMenuSeeder', 'StatistikMenuSeeder',
         'PengaturanSeeder', 'KategoriBeritaSeeder', 'HalamanSeeder', 'StandarMutuSeeder', 'PanduanSeeder',
     ];
 
