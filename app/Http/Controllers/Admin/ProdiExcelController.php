@@ -102,11 +102,25 @@ class ProdiExcelController extends Controller implements HasMiddleware
         }
 
         $data = $sheet->toArray(null, true, true, false);
-        $header = array_map(fn ($v) => strtolower(trim((string) $v)), $data[0] ?? []);
+        // Judul kolom dicari di 10 baris pertama dan dinormalkan (huruf besar/kecil, spasi
+        // ganda/tak terlihat, BOM), supaya file hasil salinan atau ekspor tetap terbaca.
+        $normalize = fn ($v) => strtolower(trim((string) preg_replace('/[\s\x{00A0}\x{FEFF}]+/u', ' ', (string) $v)));
         $expected = array_map('strtolower', self::HEADERS);
-        if (array_slice($header, 0, count($expected)) !== $expected) {
-            return back()->with('error', 'Judul kolom tidak sesuai. Gunakan file dari tombol "Template Import".');
+        $headerIndex = null;
+        foreach (array_slice($data, 0, 10, true) as $idx => $candidate) {
+            if (array_slice(array_map($normalize, $candidate), 0, count($expected)) === $expected) {
+                $headerIndex = $idx;
+                break;
+            }
         }
+        if ($headerIndex === null) {
+            $found = array_values(array_filter(array_map($normalize, $data[0] ?? []), fn ($v) => $v !== ''));
+
+            return back()->with('error', 'Judul kolom tidak sesuai. Diharapkan: '.implode(' | ', self::HEADERS)
+                .'. Terbaca di baris 1 sheet pertama: '.($found ? implode(' | ', $found) : '(kosong)')
+                .'. Gunakan file dari tombol "Template Import" dan isi di sheet pertama.');
+        }
+        $data = array_slice($data, $headerIndex); // baris pertama = judul; $line dihitung dari offset di bawah
 
         $usersByEmail = User::pluck('id', 'email')->mapWithKeys(fn ($id, $email) => [strtolower($email) => $id]);
         $errors = [];
@@ -114,7 +128,7 @@ class ProdiExcelController extends Controller implements HasMiddleware
         $seenKode = [];
 
         foreach (array_slice($data, 1) as $i => $row) {
-            $line = $i + 2; // nomor baris di Excel
+            $line = $headerIndex + $i + 2; // nomor baris di Excel
             [$kode, $jenjang, $nama, $fakultas, $email, $aktif] = array_map(
                 fn ($v) => trim((string) $v),
                 array_pad(array_slice($row, 0, 6), 6, '')
