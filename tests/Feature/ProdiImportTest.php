@@ -56,6 +56,24 @@ class ProdiImportTest extends TestCase
         $this->assertDatabaseHas('prodi', ['kode' => 'AGR', 'nama' => 'Agribisnis', 'is_active' => 0]);
     }
 
+    public function test_jenjang_ditulis_dengan_variasi_umum_diseragamkan(): void
+    {
+        $file = $this->xlsx([
+            self::HEADER,
+            ['A', 'D-III', 'Prodi A', '', '', 'Ya'],
+            ['B', 'Sarjana Terapan', 'Prodi B', '', '', 'Ya'],
+            ['C', 'D-IV', 'Prodi C', '', '', 'Ya'],
+            ['D', 'Magister Terapan', 'Prodi D', '', '', 'Ya'],
+        ]);
+
+        $this->actingAs($this->admin())->post(route('admin.prodi.import'), ['file' => $file]);
+
+        $this->assertSame(
+            ['A' => 'D3', 'B' => 'D4', 'C' => 'D4', 'D' => 'S2'],
+            Prodi::orderBy('kode')->pluck('jenjang', 'kode')->all()
+        );
+    }
+
     public function test_pesan_galat_judul_menyebut_judul_yang_terbaca(): void
     {
         $file = $this->xlsx([['No', 'Kode Prodi', 'Nama'], ['1', 'TI', 'Teknik Informatika']]);

@@ -86,6 +86,25 @@ class ProdiExcelController extends Controller implements HasMiddleware
         return $this->download($spreadsheet, 'template-import-prodi.xlsx');
     }
 
+    /**
+     * Menyeragamkan penulisan jenjang ("D-IV", "Sarjana Terapan", "Magister Terapan", dst.)
+     * ke D3/D4/S1/S2/S3. Nilai yang tak dikenali dikembalikan apa adanya (huruf besar)
+     * agar tetap ditolak oleh validasi.
+     */
+    private function normalizeJenjang(string $value): string
+    {
+        $key = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $value));
+
+        return match (true) {
+            in_array($key, ['D3', 'DIII', 'DIPLOMA3', 'DIPLOMAIII', 'DIPLOMATIGA'], true) => 'D3',
+            in_array($key, ['D4', 'DIV', 'DIPLOMA4', 'DIPLOMAIV', 'DIPLOMAEMPAT', 'SARJANATERAPAN', 'S1TERAPAN', 'STR'], true) => 'D4',
+            in_array($key, ['S1', 'SARJANA', 'STRATA1'], true) => 'S1',
+            in_array($key, ['S2', 'MAGISTER', 'MAGISTERTERAPAN', 'S2TERAPAN', 'STRATA2'], true) => 'S2',
+            in_array($key, ['S3', 'DOKTOR', 'STRATA3'], true) => 'S3',
+            default => $key,
+        };
+    }
+
     public function import(Request $request)
     {
         $request->validate([
@@ -138,7 +157,7 @@ class ProdiExcelController extends Controller implements HasMiddleware
                 continue; // baris kosong
             }
 
-            $jenjang = strtoupper($jenjang);
+            $jenjang = $this->normalizeJenjang($jenjang);
             $rowErrors = [];
 
             if ($kode === '') {
