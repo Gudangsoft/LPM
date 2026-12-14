@@ -142,7 +142,7 @@
                         <td class="text-muted">{{ $prodi->firstItem() + $index }}</td>
                         <td>
                             <div class="d-flex align-items-center gap-3">
-                                <div class="pr-avatar jj-{{ $item->jenjang }}">{{ $item->jenjang }}</div>
+                                <div class="pr-avatar {{ $item->jenjang_class }}">{{ $item->jenjang }}</div>
                                 <div>
                                     <a href="{{ route('admin.prodi.show', $item) }}" class="text-decoration-none fw-semibold text-dark">{{ $item->nama }}</a>
                                     <div><span class="pr-kode">{{ $item->kode }}</span></div>

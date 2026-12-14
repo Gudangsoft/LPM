@@ -58,6 +58,7 @@
     .jj-S1 { background: linear-gradient(135deg, #22c55e, #15803d); }
     .jj-S2 { background: linear-gradient(135deg, #f59e0b, #d97706); }
     .jj-S3 { background: linear-gradient(135deg, #a855f7, #7e22ce); }
+    .jj-custom { background: linear-gradient(135deg, #64748b, #334155); font-size: .7rem; }
     .pr-kode { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8rem; background: #eef2ff; color: #3730a3; padding: .15rem .5rem; border-radius: .4rem; }
     .pr-pill { display: inline-flex; align-items: center; gap: .3rem; font-size: .75rem; font-weight: 600; padding: .25rem .65rem; border-radius: 999px; }
     .pr-pill.on { background: #dcfce7; color: #15803d; }

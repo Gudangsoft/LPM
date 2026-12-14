@@ -24,7 +24,7 @@
         <label class="form-label">Jenjang</label>
         <input type="text" name="jenjang" list="jenjangList" value="{{ old('jenjang', $kerangka->jenjang) }}" class="form-control" placeholder="Kosongkan bila berlaku untuk semua jenjang">
         <datalist id="jenjangList">
-            @foreach(['D3', 'D4', 'Magister Terapan', 'S1', 'S2', 'S3'] as $j)<option value="{{ $j }}">@endforeach
+            @foreach(array_values(array_unique(array_merge(\App\Models\Prodi::jenjangOptions(), ['Magister Terapan']))) as $j)<option value="{{ $j }}">@endforeach
         </datalist>
     </div>
 </div>

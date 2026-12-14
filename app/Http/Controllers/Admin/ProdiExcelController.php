@@ -67,7 +67,7 @@ class ProdiExcelController extends Controller implements HasMiddleware
             ['PETUNJUK PENGISIAN'],
             [''],
             ['Kode', 'Wajib, maksimal 20 karakter, unik. Kode yang sudah ada akan DIPERBARUI, kode baru akan DITAMBAHKAN.'],
-            ['Jenjang', 'Wajib. Salah satu dari: '.implode(', ', self::JENJANG)],
+            ['Jenjang', 'Wajib. Umumnya: '.implode(', ', self::JENJANG).'. Jenjang lain (mis. Profesi) boleh diketik, maksimal 20 karakter.'],
             ['Nama Program Studi', 'Wajib.'],
             ['Fakultas', 'Opsional.'],
             ['Email Kaprodi', 'Opsional. Email akun pengguna yang SUDAH terdaftar di menu Pengguna. Dikosongkan = kaprodi tidak diubah.'],
@@ -101,7 +101,7 @@ class ProdiExcelController extends Controller implements HasMiddleware
             in_array($key, ['S1', 'SARJANA', 'STRATA1'], true) => 'S1',
             in_array($key, ['S2', 'MAGISTER', 'MAGISTERTERAPAN', 'S2TERAPAN', 'STRATA2'], true) => 'S2',
             in_array($key, ['S3', 'DOKTOR', 'STRATA3'], true) => 'S3',
-            default => $key,
+            default => trim($value), // jenjang custom (mis. "Profesi") dipakai apa adanya
         };
     }
 
@@ -167,8 +167,10 @@ class ProdiExcelController extends Controller implements HasMiddleware
             } elseif (isset($seenKode[strtolower($kode)])) {
                 $rowErrors[] = "Kode \"{$kode}\" ganda (sudah ada di baris {$seenKode[strtolower($kode)]})";
             }
-            if (! in_array($jenjang, self::JENJANG, true)) {
-                $rowErrors[] = 'Jenjang harus salah satu dari '.implode('/', self::JENJANG);
+            if ($jenjang === '') {
+                $rowErrors[] = 'Jenjang wajib diisi';
+            } elseif (mb_strlen($jenjang) > 20) {
+                $rowErrors[] = 'Jenjang maksimal 20 karakter';
             }
             if ($nama === '') {
                 $rowErrors[] = 'Nama Program Studi wajib diisi';
@@ -283,17 +285,18 @@ class ProdiExcelController extends Controller implements HasMiddleware
         // Kode dibaca sebagai teks agar "01" tidak berubah jadi 1.
         $sheet->getStyle('A:A')->getNumberFormat()->setFormatCode('@');
 
-        $this->addListValidation($sheet, 'B2:B500', self::JENJANG);
+        // Jenjang boleh custom: dropdown hanya saran, nilai lain cukup diberi peringatan.
+        $this->addListValidation($sheet, 'B2:B500', Prodi::jenjangOptions(), DataValidation::STYLE_WARNING);
         $this->addListValidation($sheet, 'F2:F500', ['Ya', 'Tidak']);
 
         return $spreadsheet;
     }
 
-    private function addListValidation(Worksheet $sheet, string $range, array $options): void
+    private function addListValidation(Worksheet $sheet, string $range, array $options, string $style = DataValidation::STYLE_STOP): void
     {
         $validation = new DataValidation();
         $validation->setType(DataValidation::TYPE_LIST)
-            ->setErrorStyle(DataValidation::STYLE_STOP)
+            ->setErrorStyle($style)
             ->setAllowBlank(true)
             ->setShowDropDown(true)
             ->setShowErrorMessage(true)

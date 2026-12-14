@@ -11,7 +11,7 @@
             <optgroup label="{{ $lembaga }}">
                 @foreach($items as $k)
                 <option value="{{ $k->id }}" {{ (string) $kerangkaSelected === (string) $k->id ? 'selected' : '' }}>
-                    {{ $k->nama }} (skala {{ $k->skala_label }})
+                    {{ $k->nama }}@if($k->jenjang) &middot; Jenjang {{ $k->jenjang }}@endif (skala {{ $k->skala_label }})
                 </option>
                 @endforeach
             </optgroup>

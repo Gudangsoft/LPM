@@ -24,6 +24,22 @@ class ProdiPagesTest extends TestCase
         $this->actingAs($admin)->get(route('admin.prodi.show', $prodi))->assertOk()->assertSee('Riwayat Akreditasi');
     }
 
+    public function test_jenjang_custom_tersimpan_dan_muncul_di_semua_pilihan(): void
+    {
+        $this->seedRoles();
+        $admin = $this->admin();
+
+        $this->actingAs($admin)->post(route('admin.prodi.store'), [
+            'kode' => 'PPG', 'nama' => 'Profesi Guru', 'jenjang' => '  Profesi ', 'is_active' => 1,
+        ])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('prodi', ['kode' => 'PPG', 'jenjang' => 'Profesi']);
+
+        $this->assertContains('Profesi', Prodi::jenjangOptions());
+        $this->actingAs($admin)->get(route('admin.prodi.index'))->assertOk()->assertSee('jj-custom', false);
+        $this->actingAs($admin)->get(route('admin.prodi.create'))->assertSee('value="Profesi"', false);
+        $this->actingAs($admin)->get(route('admin.ami.kerangka.create'))->assertOk()->assertSee('value="Profesi"', false);
+    }
+
     public function test_pencarian_tidak_melewati_filter_jenjang(): void
     {
         $this->seedRoles();

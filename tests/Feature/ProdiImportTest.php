@@ -56,6 +56,15 @@ class ProdiImportTest extends TestCase
         $this->assertDatabaseHas('prodi', ['kode' => 'AGR', 'nama' => 'Agribisnis', 'is_active' => 0]);
     }
 
+    public function test_jenjang_custom_diterima_saat_impor(): void
+    {
+        $file = $this->xlsx([self::HEADER, ['PPG', 'Profesi', 'Pendidikan Profesi Guru', '', '', 'Ya']]);
+
+        $this->actingAs($this->admin())->post(route('admin.prodi.import'), ['file' => $file])->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('prodi', ['kode' => 'PPG', 'jenjang' => 'Profesi']);
+    }
+
     public function test_jenjang_ditulis_dengan_variasi_umum_diseragamkan(): void
     {
         $file = $this->xlsx([

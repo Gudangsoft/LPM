@@ -76,7 +76,7 @@
             <div class="pr-card mb-4">
                 <div class="pr-card-head"><h5 class="pr-card-title"><i class="bi bi-eye"></i>Pratinjau</h5></div>
                 <div class="pr-preview">
-                    <div class="pr-avatar jj-{{ $jj ?: 'D3' }}" id="prPreviewAvatar">{{ $jj ?: '?' }}</div>
+                    <div class="pr-avatar {{ in_array($jj, \App\Models\Prodi::JENJANG_BAWAAN, true) ? 'jj-'.$jj : ($jj ? 'jj-custom' : 'jj-D3') }}" id="prPreviewAvatar">{{ $jj ?: '?' }}</div>
                     <div class="fw-bold" id="prPreviewNama">{{ old('nama', $p->nama ?? '') ?: 'Nama Program Studi' }}</div>
                     <div class="mt-1"><span class="pr-kode" id="prPreviewKode">{{ old('kode', $p->kode ?? '') ?: 'KODE' }}</span></div>
                 </div>
@@ -105,7 +105,7 @@
             $('prPreviewKode').textContent = $('kode').value || 'KODE';
             const j = $('jenjang').value;
             av.textContent = j || '?';
-            av.className = 'pr-avatar jj-' + (j || 'D3');
+            av.className = 'pr-avatar ' + (['D3', 'D4', 'S1', 'S2', 'S3'].includes(j) ? 'jj-' + j : (j ? 'jj-custom' : 'jj-D3'));
         }
         ['nama', 'kode', 'jenjang'].forEach(id => $(id).addEventListener('input', sync));
     })();

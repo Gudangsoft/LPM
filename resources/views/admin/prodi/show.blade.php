@@ -12,7 +12,7 @@
     <div class="pr-hero">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 position-relative">
             <div class="d-flex align-items-center gap-3">
-                <div class="pr-avatar jj-{{ $prodi->jenjang }}" style="width:64px;height:64px;font-size:1.1rem;border:2px solid rgba(255,255,255,.4);">{{ $prodi->jenjang }}</div>
+                <div class="pr-avatar {{ $prodi->jenjang_class }}" style="width:64px;height:64px;font-size:1.1rem;border:2px solid rgba(255,255,255,.4);">{{ $prodi->jenjang }}</div>
                 <div>
                     <h1>{{ $prodi->nama }}</h1>
                     <nav aria-label="breadcrumb">

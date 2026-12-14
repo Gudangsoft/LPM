@@ -737,6 +737,10 @@ class SiakadSync
             's3' => 'S3', 'doktor' => 'S3', 'doktoral' => 'S3', 'a' => 'S3',
         ];
         $jenjang = $map[$this->norm($raw)] ?? null;
+        // Jenjang di luar peta (mis. "Profesi", "Spesialis") dipakai apa adanya sebagai jenjang custom.
+        if (! $jenjang && trim($raw) !== '') {
+            $jenjang = mb_substr(trim($raw), 0, 20);
+        }
 
         $namaBersih = trim($nama);
         if (preg_match('/^\s*(D[\-\s]?3|D[\-\s]?4|S[\-\s]?1|S[\-\s]?2|S[\-\s]?3)\b[\s\-.:]*(.+)$/i', $namaBersih, $m)) {

@@ -700,11 +700,13 @@ class DosenExcelController extends Controller implements HasMiddleware
         }
 
         $best = null;
+        $jenjangDikenal = array_values(array_unique(array_merge(Prodi::JENJANG_BAWAAN, $this->allowedProdis()->pluck('jenjang')->all())));
         foreach ($this->allowedProdis() as $p) {
             $nama = $this->norm($p->nama);
             if ($nama !== '' && str_contains($n, $nama) && (! $best || mb_strlen($nama) > mb_strlen($this->norm($best->nama)))) {
                 // Bila teks menyebut jenjang lain (mis. "S2 ..." vs prodi S1), jangan dicocokkan.
-                if (preg_match('/\b(d3|d4|s1|s2|s3)\b/i', $homebase, $m) && strcasecmp($m[1], $p->jenjang) !== 0) {
+                $disebut = array_filter($jenjangDikenal, fn ($j) => preg_match('/(?<![a-z0-9])'.preg_quote($j, '/').'(?![a-z0-9])/i', $homebase));
+                if ($disebut && ! in_array(strtolower($p->jenjang), array_map('strtolower', $disebut), true)) {
                     continue;
                 }
                 $best = $p;

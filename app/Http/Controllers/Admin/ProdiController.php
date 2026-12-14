@@ -49,9 +49,7 @@ class ProdiController extends Controller implements HasMiddleware
     /** Jenjang bawaan + nilai custom yang sudah dipakai di database. */
     private function jenjangOptions(): array
     {
-        $used = Prodi::query()->whereNotNull('jenjang')->distinct()->pluck('jenjang')->all();
-
-        return array_values(array_unique(array_merge(['D3', 'D4', 'S1', 'S2', 'S3'], $used)));
+        return Prodi::jenjangOptions();
     }
 
     public function index(Request $request)
